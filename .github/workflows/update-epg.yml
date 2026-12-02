@@ -1,0 +1,31 @@
+name: Atualizar EPG
+
+on:
+  schedule:
+    - cron: '0 7 * * *' # Executa todo dia às 04:00 (Brasília / UTC-3)
+  workflow_dispatch: # Permite disparo manual pelo navegador
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout do repositório
+        uses: actions/checkout@v4
+
+      - name: Configurar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Gerar epg.xml.gz
+        run: python build_epg.py
+
+      - name: Commitar e enviar EPG atualizado
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add epg.xml.gz
+          git diff --staged --quiet || (git commit -m "chore: update epg" && git push)
